@@ -1,0 +1,44 @@
+Original prompt: analisa el repo corrije los errores  corrije el mobimiento las teclas estan invertidas crea un afunci9on de cambio de 1mera persona a3sera persona crea un bart que limpie residuos mate e inicie el app
+
+- Revisado el proyecto: app Vite + Three.js, casi toda la logica vive en `scene.js`.
+- Detectado movimiento lateral invertido y formula de desplazamiento no alineada con FPS estandar.
+- Detectado soporte parcial de modelo de jugador en tercera persona, pero camara fija en primera persona.
+- Corregido el movimiento a un esquema FPS coherente y agregado cambio de vista 1ra/3ra persona con `V` y boton en settings.
+- Agregados `window.render_game_to_text` y `window.advanceTime(ms)` para pruebas automatizadas del museo.
+- Creado `reiniciar-app.bat` para matar puertos de Vite, limpiar residuos y volver a iniciar la app.
+- Reemplazadas imagenes remotas con arte SVG embebido para evitar errores `404` y `429` en consola.
+- Verificado con Playwright: `W` avanza, `S` retrocede, `A` va a la izquierda, `D` va a la derecha y `V` cambia a tercera persona.
+- Verificado `npm run build` correctamente. Queda solo la advertencia de bundle grande de Vite, sin romper la app.
+- Verificado `reiniciar-app.bat`: limpia, arranca Vite en `http://127.0.0.1:5173` y mantiene la consola abierta mientras corre el servidor.
+- Corregido el loop principal para que el movimiento no dependa de FPS bajos: ahora usa catch-up por pasos fijos.
+- Corregido el cambio de camara para aplicarse de inmediato, sin esperar al siguiente frame.
+- Corregido el foco/captura de teclado al entrar al museo: listeners robustos en `window` y `document`, con `preventDefault()` para controles.
+- Corregido el estado inicial de sala para evitar que la transicion de "Main Hall" tape la pantalla al abrir.
+- Reequilibrada la iluminacion del museo: fondo y niebla mas claros, exposicion mas alta, mas luz ambiente/relleno y materiales base aclarados.
+- Reforzados los focos del techo y de los cuadros para que la escena no se perciba oscura al entrar.
+- Hallazgo clave: el canvas de Three.js estaba quedando detras de `#root`, por eso la pagina se veia negra aunque la escena si renderizaba internamente.
+- Corregido el montaje del canvas para fijarlo dentro de `#root` ocupando toda la pantalla.
+- Endurecido `reiniciar-app.bat`: ahora mata procesos del proyecto, mata arbol de procesos por puerto, espera a que el puerto quede libre y arranca Vite con `--force`.
+- Simplificado el reinicio: `reiniciar-app.bat` ahora delega la limpieza de procesos a `reiniciar-app.ps1`, evitando errores de comillas/escaping del batch anterior.
+- Verificado que el bat nuevo vuelve a levantar `http://127.0.0.1:5173` despues de limpiar residuos.
+- Inicializado Git localmente con `git init`, rama principal renombrada a `main` y remoto `origin` enlazado a `https://github.com/Rey30empire/museo-3d-interactivo-virtual.git`.
+- Verificado que el remoto no reporta ramas remotas todavia, por lo que el repo queda listo para primer commit/push sin mezclar historial previo.
+- Agregado almacenamiento local con IndexedDB para cuadros subidos y avatar del jugador (`frame-art` y `player-asset`), para que sobrevivan recargas dentro de la misma sesion/origen.
+- Rehecho el sistema de upload de cuadros: selector de cuadro activo, estado visual del cuadro y boton para limpiar el cuadro actual.
+- Corregido bug del panel de upload: estaba leyendo `panel.style.display` y el primer clic no lo abria porque el ocultamiento venia por CSS.
+- Agregado atajo `U` para abrir el panel de arte sin depender solo del mouse mientras el puntero esta capturado.
+- Reemplazado el pipeline basico del avatar por un controlador nuevo con:
+  - carga de avatar GLB/GLTF riggeado
+  - clips `idle / walk / run` detectados por nombre
+  - mezcla por `AnimationMixer`
+  - fallback procedural para rigs sin clips y para el personaje procedural por defecto
+  - normalizacion de escala/altura y persistencia local del avatar
+- Agregado slot de upload de animacion GLB/GLTF separado; se aplica al avatar actual si comparte nombres de huesos/nodos con el mismo rig.
+- Extendido `render_game_to_text` con estado del avatar y conteo de cuadros cargados para pruebas.
+- Verificado `npm run build` despues de los cambios; sigue pasando y queda solo la advertencia normal de bundle grande.
+- Verificado con navegador automatizado sobre el build estatico:
+  - subir arte a `Frame 17` incrementa `gallery.loadedFrames` y `activeFrame.hasImage`
+  - recargar la pagina mantiene ese cuadro cargado dentro del mismo origen/sesion
+  - cargar `Soldier.glb` registra clips `Idle`, `Run` y `Walk`
+  - cambiar a 3ra persona vuelve visible el avatar cargado
+  - al mover con `W`, el estado del avatar pasa de `idle` a `walk`
